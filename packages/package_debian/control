@@ -1,7 +1,7 @@
 Source: my-new-component
 Section: devel
 Priority: optional
-Maintainer: peter.deherdt <peter.deherdt01@gmail.com>
+Maintainer: SoftAtHome <support.opensource@softathome.com>
 
 Package: my-new-component
 Architecture: amd64
