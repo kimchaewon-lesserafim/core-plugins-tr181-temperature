@@ -1,0 +1,45 @@
+#include "mod_sahtrace.odl";
+
+%config {
+    name = "tr181-temperature";
+    definition_file = "${name}_definition.odl";
+    storage-path = "${rw_data_path}/${name}/";
+    tempsensors_devices_path = "/sys/class/thermal";
+    prefix_ = "X_PRPL-COM_";
+    unknown_time = "0001-01-01T00:00:00Z";
+    bad_temp = -274;
+
+    odl = {
+        dm-save = false,
+        load-dm-events = false,
+        dm-save-on-changed = false,
+        dm-load = true,
+        dm-defaults = "defaults.d/"
+    };
+
+    sahtrace = {
+        type = "syslog",
+        level = "${default_log_level}"
+    };
+
+    trace-zones = {
+        "tmp_start" = "${default_trace_zone_level}",
+        "tmp_cycl" = "${default_trace_zone_level}",
+        "tmp_dev" = "${default_trace_zone_level}",
+        "tmp_mn" = "${default_trace_zone_level}"
+    };
+}
+
+import "${name}.so" as "${name}";
+import "mod-dmext.so" as tr181;
+
+include "${definition_file}";
+
+%define {
+    entry-point tr181-temperature.tempsensor_main;
+    entry-point tr181.dmext_main;
+}
+
+%populate{
+    on event "app:start" call tempsensor_app_start;
+}

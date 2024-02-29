@@ -1,0 +1,219 @@
+%define {
+    /**
+    * This object represents information that the device has obtained via sampling an internal temperature sensor.
+    *
+    * At most one entry in this table can exist with a given value for Name, or with a given value for Alias.
+    * @version v1.0
+    */
+    object TemperatureStatus{
+        /**
+        * List of all temperature sensors running on the device.
+        * @version V1.0
+        */
+        object TemperatureSensor[] {
+            on action destroy call tempsensor_destroy;
+            counted with TemperatureSensorNumberOfEntries;
+
+            /**
+            * A non-volatile unique key used to reference this instance.
+            * @version V1.0
+            */
+            %unique %key string Alias {
+                on action validate call check_maximum_length 64;
+            } 
+
+            /**
+            * Indicates whether or not the temperature sensor is enabled.
+            * @version V1.0
+            */               
+            bool Enable {
+                default false;
+            }
+
+            /**
+            * The status of this temperature sensor. Enumeration of:
+            *
+            * - Disabled (The sensor is not currently sampling the temperature)
+            * - Enabled (The sensor is currently sampling the temperature)
+            * - Error (The sensor error currently prevents sampling the temperature)
+            * @version V1.0
+            */
+            %read-only string Status {
+                on action validate call check_enum ["Disabled","Enabled","Error"];
+                default "Disabled";
+            }
+
+            /**
+            * The time at which this temperature sensor was reset.
+            * Reset can be caused by:
+            * 
+            * - Status transition from Disabled to Enabled
+            * - Reset() command is invoked.
+            * - An internal reset of the temperature sensor (including a reboot of the device).
+            * 
+            * The Unknown Time value, as defined in [TR-106], indicates that this temperature sensor has never been reset, 
+            * which can only happen if it has never been enabled.
+            * @version V1.0
+            */
+            %read-only datetime ResetTime{
+                default "${unknown_time}";
+            }
+
+            /**
+            * Name of this temperature sensor. This text MUST be sufficient to distinguish this temperature sensor from other temperature sensors.
+            * @version V1.0
+            */
+            %read-only string Name {
+                on action validate call check_maximum_length 256;
+            }
+
+            /**
+            * This temperature sensor’s last good reading in degrees celsius.
+            * 
+            * A value of -274 (which is below absolute zero) indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only int32 Value {
+                on action validate call check_minimum "${bad_temp}";
+                default "${bad_temp}";
+            }
+
+            /**
+            * The time at which this temperature sensor’s last good reading was obtained.
+            * 
+            * The Unknown Time value, as defined in [TR-106], indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only datetime LastUpdate {
+                default "${unknown_time}";
+            }
+
+            /**
+            * This temperature sensor’s lowest value reading in degrees celsius since last reset.
+            * 
+            * A value of -274 (which is below absolute zero) indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only int32 MinValue {
+                on action validate call check_minimum "${bad_temp}";
+                default "${bad_temp}";
+            }
+
+            /**
+            * The time at which this temperature sensor’s lowest value was read.
+            *
+            * The Unknown Time value, as defined in [TR-106], indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only datetime MinTime {
+                default "${unknown_time}";
+            }
+
+            /**
+            * This temperature sensor’s highest value reading in degrees celsius since last reset.
+            *
+            * A value of -274 (which is below absolute zero) indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only int32 MaxValue {
+                  on action validate call check_minimum "${bad_temp}";
+                  default "${bad_temp}";
+            }
+
+            /**
+            * The time at which this temperature sensor’s highest value was read.
+            *
+            * The Unknown Time value, as defined in [TR-106], indicates a good reading has not been obtained since last reset.
+            * @version V1.0
+            */
+            %read-only datetime MaxTime {
+                  default "${unknown_time}";
+            }
+
+            /**
+            * This temperature sensor’s low alarm value in degrees celsius.
+            *
+            * A value of -274 (which is below absolute zero) indicates a non configured value.
+            *
+            * A change to this value will cause LowAlarmTime to be reset.
+            * @version V1.0
+            */
+            int32 LowAlarmValue {
+                on action validate call check_minimum "${bad_temp}";
+                default "${bad_temp}";
+            }
+
+            /**
+            * Initial time at which this temperature sensor’s LowAlarmValue was encountered.
+            *
+            * This value is only set the first time the alarm is seen and not changed until the next reset.
+            *
+            * The Unknown Time value, as defined in [TR-106], indicates that an alarm has not been encountered since the last reset.
+            * @version V1.0
+            */
+            %read-only datetime LowAlarmTime {
+                default "${unknown_time}";
+            }
+
+            /**
+            * This temperature sensor’s high alarm value in degrees celsius.
+            *
+            * A value of -274 (which is below absolute zero) indicates a non configured value.
+            *
+            * A change to this value will cause HighAlarmTime to be reset.
+            * @version V1.0
+            */
+            int32 HighAlarmValue {
+                on action validate call check_minimum "${bad_temp}";
+                default "${bad_temp}";
+            }
+
+            /**
+            * The interval, measured in seconds, in which the device polls this TemperatureSensor.
+            *
+            * If the value is 0 then the device selects its own polling interval.
+            *
+            * If the value is greater than 0 then the device MUST use this value as the polling interval.
+            * @version V1.0
+            */
+            uint32 PollingInterval {
+                default 0;
+            }
+
+            /**
+            * Default polling interval. Used when PollingInterval is equal to 0.
+            * @version V1.0
+            */
+            %protected %read-only uint32 DefaultPollingInterval{
+                on action validate call check_minimum 1;
+                default 5;
+            }
+
+            /**
+            * Initial time at which this temperature sensor’s HighAlarmValue was encountered.
+            *
+            * This value is only set the first time the alarm is seen and not changed until the next reset.
+            *
+            * The Unknown Time value, as defined in [TR-106], indicates that an alarm has not been encountered since the last reset.
+            * @version V1.0
+            */
+            %read-only datetime HighAlarmTime {
+                default "${unknown_time}";
+            }
+
+            /**
+            * Resets the temperature sensor.
+            * When used all the parameters are set to their original state and the sensor is disabled. 
+            * The user will have to enable the sensor himself by triggering the "Enable" parameter.
+            */
+            void Reset();
+        }
+    }
+}
+
+%populate{
+    on event "dm:object-changed" call tempsensor_update
+        filter 'path matches "^TemperatureStatus\.TemperatureSensor\.[0-9]+\.$" && (contains("parameters.PollingInterval") || contains("parameters.HighAlarmValue") || contains("parameters.LowAlarmValue"))';
+    on event "dm:object-changed" call tempsensor_toggled
+        filter 'path matches "TemperatureStatus\.TemperatureSensor\.[0-9]+\.$" && contains("parameters.Enable")';
+}

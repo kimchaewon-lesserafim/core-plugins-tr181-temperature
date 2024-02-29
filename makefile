@@ -24,26 +24,62 @@ all:
 
 clean:
 	$(MAKE) -C src clean
+	$(MAKE) -C test clean
 
 install: all
-	$(INSTALL) -D -p -m 0644 odl/phonebook.odl $(DEST)/etc/amx/phonebook/phonebook.odl
-	$(INSTALL) -D -p -m 0644 odl/phonebook_definition.odl $(DEST)/etc/amx/phonebook/phonebook_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/contact_email.odl $(DEST)/etc/amx/phonebook/contact_email.odl
-	$(INSTALL) -D -p -m 0644 odl/contact_phone.odl $(DEST)/etc/amx/phonebook/contact_phone.odl
-	$(INSTALL) -D -p -m 0644 odl/phonebook_mibs.odl $(DEST)/etc/amx/phonebook/phonebook_mibs.odl
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/my-new-component.so $(DEST)/usr/lib/amx/phonebook/phonebook.so
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)
+	$(foreach odl,$(wildcard odl/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/;)
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults-gw.d
+	$(foreach odl,$(wildcard odl/defaults-gw.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/defaults-gw.d/;)
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults-ap.d
+	$(foreach odl,$(wildcard odl/defaults-ap.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/defaults-ap.d/;)
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/defaults-gw.d $(DEST)/etc/amx/$(COMPONENT)/defaults.d
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(DEST)/etc/amx/$(COMPONENT)
+	ln -sfr $(DEST)/etc/amx/$(COMPONENT)/defaults-ap.d $(DEST)/etc/amx/$(COMPONENT)/defaults.d
+endif
+endif
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(DEST)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(DEST)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -d -m 0755 $(DEST)$(BINDIR)
-	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/phonebook
+	ln -sfr $(DEST)$(BINDIR)/amxrt $(DEST)$(BINDIR)/$(COMPONENT)
 
 package: all
-	$(INSTALL) -D -p -m 0644 odl/phonebook.odl $(PKGDIR)/etc/amx/phonebook/phonebook.odl
-	$(INSTALL) -D -p -m 0644 odl/phonebook_definition.odl $(PKGDIR)/etc/amx/phonebook/phonebook_definition.odl
-	$(INSTALL) -D -p -m 0644 odl/contact_email.odl $(PKGDIR)/etc/amx/phonebook/contact_email.odl
-	$(INSTALL) -D -p -m 0644 odl/contact_phone.odl $(PKGDIR)/etc/amx/phonebook/contact_phone.odl
-	$(INSTALL) -D -p -m 0644 odl/phonebook_mibs.odl $(PKGDIR)/etc/amx/phonebook/phonebook_mibs.odl
-	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/object/my-new-component.so $(PKGDIR)/usr/lib/amx/phonebook/phonebook.so
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)
+	$(INSTALL) -D -p -m 0644 odl/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults-gw.d
+	$(INSTALL) -D -p -m 0644 odl/defaults-gw.d/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-gw.d/
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults-ap.d
+	$(INSTALL) -D -p -m 0644 odl/defaults-ap.d/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-ap.d/
+endif
+ifeq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	rm -f $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-gw.d $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+ifneq ($(CONFIG_GATEWAY),y)
+	$(INSTALL) -d -m 0755 $(PKGDIR)/etc/amx/$(COMPONENT)
+	rm -f $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d
+	ln -sfr $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-ap.d $(PKGDIR)/etc/amx/$(COMPONENT)/defaults.d
+endif
+endif
+	$(INSTALL) -D -p -m 0644 output/$(MACHINE)/$(COMPONENT).so $(PKGDIR)/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so
+	$(INSTALL) -D -p -m 0755 scripts/$(COMPONENT).sh $(PKGDIR)$(INITDIR)/$(COMPONENT)
 	$(INSTALL) -d -m 0755 $(PKGDIR)$(BINDIR)
-	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/phonebook
+	rm -f $(PKGDIR)$(BINDIR)/$(COMPONENT)
+	ln -sfr $(PKGDIR)$(BINDIR)/amxrt $(PKGDIR)$(BINDIR)/$(COMPONENT)
 	cd $(PKGDIR) && $(TAR) -czvf ../$(COMPONENT)-$(VERSION).tar.gz .
 	cp $(PKGDIR)../$(COMPONENT)-$(VERSION).tar.gz .
 	make -C packages
@@ -52,11 +88,16 @@ changelog:
 	$(call create_changelog)
 
 doc:
-	$(eval ODLFILES += odl/phonebook.odl)
-	$(eval ODLFILES += odl/phonebook_definition.odl)
-	$(eval ODLFILES += odl/contact_email.odl)
-	$(eval ODLFILES += odl/contact_phone.odl)
-	$(eval ODLFILES += odl/phonebook_mibs.odl)
+	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
+	$(eval ODLFILES += $(wildcard odl/*.odl))
+ifeq ($(CONFIG_GATEWAY),y)
+	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
+	$(eval ODLFILES += $(wildcard odl/defaults-gw.d/*.odl))
+endif
+ifeq ($(CONFIG_ACCESSPOINT),y)
+	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
+	$(eval ODLFILES += $(wildcard odl/defaults-ap.d/*.odl))
+endif
 
 	mkdir -p output/xml
 	mkdir -p output/html
@@ -65,4 +106,8 @@ doc:
 	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 	amxo-xml-to -x confluence -o output-dir=output/confluence -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
 
-.PHONY: all clean changelog install package doc
+test:
+	$(MAKE) -C test run
+	$(MAKE) -C test coverage
+
+.PHONY: all clean changelog install package doc test

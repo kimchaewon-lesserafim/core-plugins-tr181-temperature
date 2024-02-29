@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -57,28 +59,61 @@
 ** POSSIBILITY OF SUCH DAMAGE.
 **
 ****************************************************************************/
+#include <stdlib.h>
+#include <stdio.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
+#include <string.h>
 
-#include "phonebook.h"
-#include "dm_phonebook.h"
+#include <amxc/amxc.h>
+#include <amxc/amxc_macros.h>
+#include <amxp/amxp.h>
+#include <amxd/amxd_dm.h>
+#include <amxo/amxo.h>
 
-static amxd_dm_t* phonebook_dm = NULL;
+#include "mock.h"
 
-amxd_dm_t* phonebook_get_dm(void) {
-    return phonebook_dm;
+static struct event_base* base = NULL;
+static int timeout = 0;
+
+static void el_signal_timers(UNUSED evutil_socket_t fd,
+                             UNUSED short event,
+                             UNUSED void* arg) {
+    amxp_timers_calculate();
+    amxp_timers_check();
+    event_base_loopbreak(base);
+}
+static void test_timer_cb(UNUSED amxp_timer_t* t, void* priv) {
+    int* timeout = (int*) priv;
+    *timeout = 1;
+    print_message("Test time out reached! (%s:%d)\n", __func__, __LINE__);
+    event_base_loopbreak(base);
 }
 
-int _phonebook_main(int reason,
-                    amxd_dm_t* dm,
-                    UNUSED amxo_parser_t* parser) {
+void wait_for_sigalarm(int seconds) {
+    amxp_timer_t* test_timer = NULL;
+    struct event* signal_alarm = NULL;
 
-    switch(reason) {
-    case 0:     // START
-        phonebook_dm = dm;
-        break;
-    case 1:     // STOP
-        phonebook_dm = NULL;
-        break;
-    }
+    timeout = 0;
 
-    return 0;
+    amxp_timer_new(&test_timer, test_timer_cb, &timeout);
+    amxp_timer_start(test_timer, seconds * 1000);
+
+    base = event_base_new();
+    assert_non_null(base);
+
+    signal_alarm = evsignal_new(base,
+                                SIGALRM,
+                                el_signal_timers,
+                                NULL);
+    event_add(signal_alarm, NULL);
+
+    event_base_dispatch(base);
+
+    amxp_timer_delete(&test_timer);
+    event_del(signal_alarm);
+    event_base_free(base);
+    base = NULL;
+    free(signal_alarm);
 }

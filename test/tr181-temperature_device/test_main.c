@@ -1,6 +1,8 @@
 /****************************************************************************
 **
-** Copyright (c) 2020 SoftAtHome
+** SPDX-License-Identifier: BSD-2-Clause-Patent
+**
+** SPDX-FileCopyrightText: Copyright (c) 2023 SoftAtHome
 **
 ** Redistribution and use in source and binary forms, with or
 ** without modification, are permitted provided that the following
@@ -58,27 +60,17 @@
 **
 ****************************************************************************/
 
-#if !defined(__PHONEBOOK_H__)
-#define __PHONEBOOK_H__
+#include <stdlib.h>
+#include <setjmp.h>
+#include <stdarg.h>
+#include <cmocka.h>
 
-#ifdef __cplusplus
-extern "C"
-{
-#endif
+#include "test_device.h"
 
-#include <stdint.h>
-
-#include <amxc/amxc.h>
-#include <amxc/amxc_macros.h>
-#include <amxp/amxp.h>
-#include <amxd/amxd_dm.h>
-#include <amxd/amxd_object.h>
-#include <amxo/amxo.h>
-
-amxd_dm_t * PRIVATE phonebook_get_dm(void);
-
-#ifdef __cplusplus
+int main(void) {
+    const struct CMUnitTest tests[] = {
+        cmocka_unit_test(test_tempsensor_exists),
+        cmocka_unit_test(test_probe_tempsensor)
+    };
+    return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }
-#endif
-
-#endif // __PHONEBOOK_H__

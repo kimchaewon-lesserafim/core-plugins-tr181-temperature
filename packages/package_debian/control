@@ -1,17 +1,10 @@
-Source: my-new-component
+Source: tr181-temperature
 Section: devel
 Priority: optional
 Maintainer: SoftAtHome <support.opensource@softathome.com>
 
-Package: my-new-component
+Package: tr181-temperature
 Architecture: amd64
 Depends: ${shlibs:Depends}
-Description: C based data containers
- This c-library provides a generic and re-usable interface
- for data containers:
-   - dynamic array (can shrink and grow)
-   - double linked lists
-   - hash table (key - value pair)
-   - queues and stacks 
-   - variant (generic wrapper for any data)
+Description: TR-181 compatible temperature manager
  
