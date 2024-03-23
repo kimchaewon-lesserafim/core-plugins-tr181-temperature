@@ -29,6 +29,7 @@ clean:
 install: all
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)
 	$(foreach odl,$(wildcard odl/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/;)
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(DEST)/etc/amx/tr181-device/extensions/02_device-temperature_mapping.odl
 ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(DEST)//etc/amx/$(COMPONENT)/defaults-gw.d
 	$(foreach odl,$(wildcard odl/defaults-gw.d/*.odl), $(INSTALL) -D -p -m 0644 $(odl) $(DEST)/etc/amx/$(COMPONENT)/defaults-gw.d/;)
@@ -55,6 +56,7 @@ endif
 package: all
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)
 	$(INSTALL) -D -p -m 0644 odl/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/
+	$(INSTALL) -D -p -m 0644 odl/$(COMPONENT)_mapping.odl $(PKGDIR)/etc/amx/tr181-device/extensions/02_device-temperature_mapping.odl
 ifeq ($(CONFIG_GATEWAY),y)
 	$(INSTALL) -d -m 0755 $(PKGDIR)//etc/amx/$(COMPONENT)/defaults-gw.d
 	$(INSTALL) -D -p -m 0644 odl/defaults-gw.d/*.odl $(PKGDIR)/etc/amx/$(COMPONENT)/defaults-gw.d/
@@ -87,27 +89,8 @@ endif
 changelog:
 	$(call create_changelog)
 
-doc:
-	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
-	$(eval ODLFILES += $(wildcard odl/*.odl))
-ifeq ($(CONFIG_GATEWAY),y)
-	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
-	$(eval ODLFILES += $(wildcard odl/defaults-gw.d/*.odl))
-endif
-ifeq ($(CONFIG_ACCESSPOINT),y)
-	# expand/substitute source wildcard instead of using destination directory: the destination directory can contain files from another artifact not intended for pcb_docgen use
-	$(eval ODLFILES += $(wildcard odl/defaults-ap.d/*.odl))
-endif
-
-	mkdir -p output/xml
-	mkdir -p output/html
-	mkdir -p output/confluence
-	amxo-cg -Gxml,output/xml/$(COMPONENT).xml $(or $(ODLFILES), "")
-	amxo-xml-to -x html -o output-dir=output/html -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
-	amxo-xml-to -x confluence -o output-dir=output/confluence -o title="$(COMPONENT)" -o version=$(VERSION) -o sub-title="Datamodel reference" output/xml/*.xml
-
 test:
 	$(MAKE) -C test run
 	$(MAKE) -C test coverage
 
-.PHONY: all clean changelog install package doc test
+.PHONY: all clean changelog install package test
