@@ -1,3 +1,9 @@
+tr181-temperature (0.3.0) unstable; urgency=medium
+
+  * [temperature]Some thermal entry don't have the same unit.
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 29 Mar 2024 11:38:28 +0000
+
 tr181-temperature (0.2.1) unstable; urgency=medium
 
 

@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.0 - 2024-03-29(11:38:27 +0000)
+
+### New
+
+- [temperature]Some thermal entry don't have the same unit.
+
 ## Release v0.2.1 - 2024-03-26(16:20:56 +0000)
 
 ## Release v0.2.0 - 2024-03-23(13:09:35 +0000)
