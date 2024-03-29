@@ -11,6 +11,7 @@
             parameter Name = "thermal_zone1";
             parameter PollingInterval = 5;
             parameter DefaultPollingInterval = 10;
+            parameter ScalingParameter = 100;
         }
     }
 }

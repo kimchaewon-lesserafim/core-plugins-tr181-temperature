@@ -5,6 +5,7 @@
             parameter Name = "thermal_zone0";
             parameter PollingInterval = 5;
             parameter DefaultPollingInterval = 10;
+            parameter ScalingParameter = 10;
         }
         instance add(Alias="cpe-temperature-2"){
             parameter Enable = false;

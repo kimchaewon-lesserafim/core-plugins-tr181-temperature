@@ -153,8 +153,8 @@ void test_probe_tempsensor(UNUSED void** state) {
     tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
     assert_non_null(tempsensor_info);
     //should return a value
-    assert_int_equal(probe_tempsensor(tempsensor_info->name), 50);
+    assert_int_equal(probe_tempsensor(tempsensor_info->name, tempsensor_info->scaling_parameter), 50);
     //Should return -274
-    assert_int_equal(probe_tempsensor("thermal_zone1"), -274);
+    assert_int_equal(probe_tempsensor("thermal_zone1", tempsensor_info->scaling_parameter), -274);
 }
 

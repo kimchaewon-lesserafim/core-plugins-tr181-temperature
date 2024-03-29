@@ -181,15 +181,6 @@
             }
 
             /**
-            * Default polling interval. Used when PollingInterval is equal to 0.
-            * @version V1.0
-            */
-            %protected %read-only uint32 DefaultPollingInterval{
-                on action validate call check_minimum 1;
-                default 5;
-            }
-
-            /**
             * Initial time at which this temperature sensor’s HighAlarmValue was encountered.
             *
             * This value is only set the first time the alarm is seen and not changed until the next reset.
@@ -199,6 +190,26 @@
             */
             %read-only datetime HighAlarmTime {
                 default "${unknown_time}";
+            }
+
+            /**
+            * Default polling interval. Used when PollingInterval is equal to 0.
+            * @version V1.0
+            */
+            %protected %read-only uint32 DefaultPollingInterval{
+                on action validate call check_minimum 1;
+                default 5;
+            }
+
+            /**
+            * Scaling parameter, depending on the units of the temperature value, one could need to scale it.
+            * read value: 250000 (millidegrees) to 250 (degrees) -> ScalingParameter = 1000
+            * @version V1.0
+            */
+            %protected %read-only uint32 ScalingParameter{
+                on action validate call check_minimum 1;
+                on action validate call check_maximum 2147483647;
+                default 1000;
             }
 
             /**

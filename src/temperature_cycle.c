@@ -131,7 +131,7 @@ void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv) {
     when_null(tempsensor_info, exit);
 
     // Probe the temperature of the sensor or check the status
-    temp = probe_tempsensor(tempsensor_info->name);
+    temp = probe_tempsensor(tempsensor_info->name, tempsensor_info->scaling_parameter);
     if((temp == bad_temp) || !tempsensor_info->enabled || tempsensor_info->err) {
         status = tempsensor_info->enabled ? TEMPSENSOR_ST_ERROR : TEMPSENSOR_ST_DISABLED;
         SAH_TRACEZ_ERROR(ME, "Temperature sensor state: Temp = %d, Enabled = %d, err = %d", temp, tempsensor_info->enabled, tempsensor_info->err);

@@ -89,6 +89,7 @@ typedef struct {
     amxp_timer_t* polling_timer;
     uint32_t polling_interval;
     uint32_t def_polling_interval;
+    int32_t scaling_parameter; // Unsigned content but signed type as it has to be multiplied to signed values too.
 
     int32_t value;
     amxc_ts_t last_update;
@@ -122,7 +123,7 @@ int tempsensor_init(amxd_object_t* tempsensor_instance);
 amxd_status_t tempsensor_info_clean(tempsensor_info_t** tempsensor_info);
 // Device functions
 bool tempsensor_device_exists(const char* device_name);
-int32_t probe_tempsensor(const char* name);
+int32_t probe_tempsensor(const char* name, int32_t scaling_parameter);
 // Update function
 void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv);
 

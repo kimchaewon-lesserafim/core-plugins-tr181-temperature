@@ -173,6 +173,7 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     tempsensor_info = tempsensor_instance->priv;
     tempsensor_info->name = strdup(GET_CHAR(&tempsensor_params, "Name"));
     tempsensor_info->enabled = GET_BOOL(&tempsensor_params, "Enable");
+    tempsensor_info->scaling_parameter = GET_UINT32(&tempsensor_params, "ScalingParameter");
 
     interval = GET_INT32(&tempsensor_params, "PollingInterval") * 1000;
     tempsensor_info->def_polling_interval = GET_INT32(&tempsensor_params, "DefaultPollingInterval") * 1000;

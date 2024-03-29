@@ -86,9 +86,9 @@ exit:
     return retval;
 }
 
-int32_t probe_tempsensor(const char* name) {
+int32_t probe_tempsensor(const char* name, int32_t scaling_parameter) {
     SAH_TRACEZ_IN(ME);
-    int32_t temp = get_bad_temp() * 1000;
+    int32_t temp = get_bad_temp() * scaling_parameter;
     amxc_string_t sensor_path;
     FILE* temp_file = NULL;
     int i = 0;
@@ -121,5 +121,5 @@ int32_t probe_tempsensor(const char* name) {
 exit:
     amxc_string_clean(&sensor_path);
     SAH_TRACEZ_OUT(ME);
-    return temp / 1000;
+    return temp / scaling_parameter;
 }
