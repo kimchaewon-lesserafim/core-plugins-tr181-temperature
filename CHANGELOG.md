@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.1 - 2024-03-29(12:54:35 +0000)
+
+### Fixes
+
+- [tr181-temperature]Configure Wifi temperature
+
 ## Release v0.3.0 - 2024-03-29(11:38:27 +0000)
 
 ### New
