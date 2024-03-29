@@ -115,7 +115,6 @@ amxo_parser_t* get_parser(void);
 const char* get_prefix(void);
 amxc_var_t* get_config(void);
 amxd_object_t* get_object(const char* path);
-char* get_default_path(void);
 char* get_unknown_time(void);
 int32_t get_bad_temp(void);
 int tempsensor_init_all(void);

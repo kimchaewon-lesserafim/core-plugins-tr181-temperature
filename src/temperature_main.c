@@ -68,7 +68,6 @@
 typedef struct {
     amxd_dm_t* dm;
     amxo_parser_t* parser;
-    char* default_temp_path;
     char* unknown_time;
     int32_t bad_temp;
 } app_t;
@@ -115,12 +114,6 @@ char* get_unknown_time(void) {
     SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_OUT(ME);
     return app.unknown_time;
-}
-
-char* get_default_path(void) {
-    SAH_TRACEZ_IN(ME);
-    SAH_TRACEZ_OUT(ME);
-    return app.default_temp_path;
 }
 
 const char* get_prefix(void) {
@@ -240,10 +233,8 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     SAH_TRACEZ_IN(ME);
     app.dm = dm;
     app.parser = parser;
-    amxc_var_t* sysfs_path = amxo_parser_get_config(parser, "tempsensors_devices_path");
     amxc_var_t* unknown_time = amxo_parser_get_config(parser, "unknown_time");
     amxc_var_t* bad_temp = amxo_parser_get_config(parser, "bad_temp");
-    app.default_temp_path = amxc_var_dyncast(cstring_t, sysfs_path);
     app.unknown_time = amxc_var_dyncast(cstring_t, unknown_time);
     app.bad_temp = amxc_var_dyncast(int32_t, bad_temp);
     SAH_TRACEZ_OUT(ME);
@@ -253,9 +244,7 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
 static int cleanup(void) {
     SAH_TRACEZ_IN(ME);
     int retval = amxd_status_ok;
-    free(app.default_temp_path);
     free(app.unknown_time);
-    app.default_temp_path = NULL;
     app.unknown_time = NULL;
     app.dm = NULL;
     app.parser = NULL;

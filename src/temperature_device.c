@@ -68,20 +68,14 @@
 bool tempsensor_device_exists(const char* device_name) {
     SAH_TRACEZ_IN(ME);
     bool retval = false;
-    amxc_string_t path;
     struct stat s_dev = {0};
 
-    amxc_string_init(&path, 0);
-
     when_str_empty(device_name, exit);
-    when_not_null(strchr(device_name, '/'), exit);
 
-    amxc_string_setf(&path, "%s/%s", get_default_path(), device_name);
-    if(stat(amxc_string_get(&path, 0), &s_dev) == 0) {
+    if(stat(device_name, &s_dev) == 0) {
         retval = true;
     }
 exit:
-    amxc_string_clean(&path);
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
@@ -98,7 +92,7 @@ int32_t probe_tempsensor(const char* name, int32_t scaling_parameter) {
 
     when_str_empty_trace(name, exit, ERROR, "Could not read temp sensor value");
 
-    amxc_string_setf(&sensor_path, "%s/%s/%s", get_default_path(), name, TEMP_VAL);
+    amxc_string_setf(&sensor_path, "%s/%s", name, TEMP_VAL);
 
     temp_file = fopen(amxc_string_get(&sensor_path, 0), "r");
     if(temp_file == NULL) {

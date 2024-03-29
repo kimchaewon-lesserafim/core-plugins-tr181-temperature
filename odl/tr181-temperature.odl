@@ -4,7 +4,6 @@
     name = "tr181-temperature";
     definition_file = "${name}_definition.odl";
     storage-path = "${rw_data_path}/${name}/";
-    tempsensors_devices_path = "/sys/class/thermal";
     prefix_ = "X_PRPL-COM_";
     unknown_time = "0001-01-01T00:00:00Z";
     bad_temp = -274;

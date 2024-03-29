@@ -2,14 +2,14 @@
     object 'TemperatureStatus.TemperatureSensor' {
         instance add(Alias="cpe-temperature-1"){
             parameter Enable = false;
-            parameter Name = "thermal_zone0";
+            parameter Name = "../common/thermal/thermal_zone0";
             parameter PollingInterval = 5;
             parameter DefaultPollingInterval = 10;
             parameter ScalingParameter = 10;
         }
         instance add(Alias="cpe-temperature-2"){
             parameter Enable = false;
-            parameter Name = "thermal_zone1";
+            parameter Name = "../common/thermal/thermal_zone1";
             parameter PollingInterval = 5;
             parameter DefaultPollingInterval = 10;
         }
