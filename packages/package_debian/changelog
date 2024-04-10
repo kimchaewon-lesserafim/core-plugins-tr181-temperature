@@ -1,3 +1,9 @@
+tr181-temperature (0.3.2) unstable; urgency=medium
+
+  * Make amxb timeouts configurable
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 10 Apr 2024 07:12:14 +0000
+
 tr181-temperature (0.3.1) unstable; urgency=medium
 
   * [tr181-temperature]Configure Wifi temperature
