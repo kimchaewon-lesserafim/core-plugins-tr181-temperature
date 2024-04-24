@@ -1,3 +1,9 @@
+tr181-temperature (0.3.3) unstable; urgency=medium
+
+  * - move defaults odl to examples directory
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 24 Apr 2024 15:34:50 +0000
+
 tr181-temperature (0.3.2) unstable; urgency=medium
 
   * Make amxb timeouts configurable
