@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.3.4 - 2024-05-07(08:46:06 +0000)
+
+### Fixes
+
+- - Initialization failed on generic config (without defaults odl defined in the configs)
+
 ## Release v0.3.3 - 2024-04-24(15:34:50 +0000)
 
 ### Fixes

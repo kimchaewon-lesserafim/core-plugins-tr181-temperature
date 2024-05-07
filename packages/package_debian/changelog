@@ -1,3 +1,9 @@
+tr181-temperature (0.3.4) unstable; urgency=medium
+
+  * - Initialization failed on generic config (without defaults odl defined in the configs)
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 07 May 2024 08:46:06 +0000
+
 tr181-temperature (0.3.3) unstable; urgency=medium
 
   * - move defaults odl to examples directory
