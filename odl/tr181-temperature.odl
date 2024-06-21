@@ -34,6 +34,9 @@ import "${name}.so" as "${name}";
 import "mod-dmext.so" as tr181;
 
 include "${definition_file}";
+#include "${name}_caps.odl";
+
+requires "Users.User.[Alias=='tr181_app-user'].";
 
 %define {
     entry-point tr181-temperature.tempsensor_main;
