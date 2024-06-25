@@ -116,7 +116,6 @@ exit:
     return retval;
 }
 
-
 void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv) {
     SAH_TRACEZ_IN(ME);
     amxd_object_t* tempsensor_obj = (amxd_object_t*) priv;
@@ -160,9 +159,10 @@ void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv) {
     if((temp > tempsensor_info->high_alarm_value) && (tempsensor_info->high_alarm_value != bad_temp)) {
         tempsensor_info->high_alarm_time = the_time;
     }
-    // Mesured value
+    // Measured value
     tempsensor_info->value = temp;
     tempsensor_info->last_update = the_time;
+    tempsensor_handle_alarms(tempsensor_info);
 
 skip_update_struct:
 

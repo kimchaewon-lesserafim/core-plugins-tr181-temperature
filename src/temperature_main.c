@@ -70,6 +70,8 @@ typedef struct {
     amxo_parser_t* parser;
     char* unknown_time;
     int32_t bad_temp;
+    int32_t hysteresis;
+    uint32_t overheated_sensors;
 } app_t;
 
 static app_t app;
@@ -123,6 +125,20 @@ const char* get_prefix(void) {
     return amxc_var_constcast(cstring_t, setting);
 }
 
+uint32_t get_hysteresis(void) {
+    SAH_TRACEZ_IN(ME);
+    SAH_TRACEZ_OUT(ME);
+    return (uint32_t) app.hysteresis;
+}
+
+void set_overheated_sensors(uint32_t s) {
+    app.overheated_sensors = s;
+}
+
+uint32_t get_overheated_sensors(void) {
+    return app.overheated_sensors;
+}
+
 amxd_status_t tempsensor_info_clean(tempsensor_info_t** tempsensor_info) {
     SAH_TRACEZ_IN(ME);
 
@@ -153,7 +169,6 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     int retval = 1;
     uint32_t interval = 0;
     char* def_time_string = get_unknown_time();
-
     amxc_var_init(&tempsensor_params);
 
     when_null(tempsensor_instance, exit);
@@ -177,6 +192,9 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
 
     tempsensor_info->max_value = GET_INT32(&tempsensor_params, "MaxValue");
     tempsensor_info->min_value = GET_INT32(&tempsensor_params, "MinValue");
+    tempsensor_info->alarm_enabled = GET_BOOL(&tempsensor_params, "AlarmEnabled");
+    tempsensor_info->alarm_state = false;
+    tempsensor_info->hysteresis = 0;
 
     amxc_ts_parse(&(tempsensor_info->low_alarm_time), def_time_string, strlen(def_time_string));
     amxc_ts_parse(&(tempsensor_info->high_alarm_time), def_time_string, strlen(def_time_string));
@@ -235,8 +253,11 @@ static int init(amxd_dm_t* dm, amxo_parser_t* parser) {
     app.parser = parser;
     amxc_var_t* unknown_time = amxo_parser_get_config(parser, "unknown_time");
     amxc_var_t* bad_temp = amxo_parser_get_config(parser, "bad_temp");
+    amxc_var_t* hysteresis = amxo_parser_get_config(parser, "hysteresis");
     app.unknown_time = amxc_var_dyncast(cstring_t, unknown_time);
     app.bad_temp = amxc_var_dyncast(int32_t, bad_temp);
+    app.hysteresis = amxc_var_dyncast(int32_t, hysteresis);
+    app.overheated_sensors = 0;
     SAH_TRACEZ_OUT(ME);
     return 0;
 }

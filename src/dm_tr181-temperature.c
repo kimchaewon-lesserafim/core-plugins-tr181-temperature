@@ -92,6 +92,7 @@ amxd_status_t _tempsensor_destroy(amxd_object_t* object,
     when_null_trace(object, exit, ERROR, "Object can not be NULL, invalid argument");
     when_null_status(object->priv, exit, rv = amxd_status_ok);
     tempsensor_info = (tempsensor_info_t*) object->priv;
+    tempsensor_alarm_reset(tempsensor_info);
 
     object->priv = NULL;
     rv = tempsensor_info_clean(&tempsensor_info);
@@ -111,9 +112,11 @@ void _tempsensor_update(UNUSED const char* const sig_name,
     amxc_var_t* high_alarm_value_var = GET_ARG(parameters, "HighAlarmValue");
     amxc_var_t* low_alarm_value_var = GET_ARG(parameters, "LowAlarmValue");
     amxc_var_t* polling_interval_var = GET_ARG(parameters, "PollingInterval");
+    amxc_var_t* alarm_enabled_var = GET_ARG(parameters, "AlarmEnabled");
     int32_t high_alarm_value = GET_INT32(high_alarm_value_var, "to");
     int32_t low_alarm_value = GET_INT32(low_alarm_value_var, "to");
     int32_t polling_interval = GET_INT32(polling_interval_var, "to");
+    bool alarm_enabled = GET_BOOL(alarm_enabled_var, "to");
 
     when_null_trace(tempsensor_object, exit, ERROR, "TemperatureSensor object could not be found");
     when_null_trace(tempsensor_object->priv, exit, ERROR, "TemperatureSensor has no private data");
@@ -130,9 +133,18 @@ void _tempsensor_update(UNUSED const char* const sig_name,
     }
     if(high_alarm_value_var != NULL) {
         tempsensor_info->high_alarm_value = high_alarm_value;
+        if((high_alarm_value <= get_bad_temp()) && tempsensor_info->alarm_enabled) {
+            tempsensor_alarm_reset(tempsensor_info);
+        }
     }
     if(low_alarm_value_var != NULL) {
         tempsensor_info->low_alarm_value = low_alarm_value;
+    }
+    if(alarm_enabled_var != NULL) {
+        if(!alarm_enabled) {
+            tempsensor_alarm_reset(tempsensor_info);
+        }
+        tempsensor_info->alarm_enabled = alarm_enabled;
     }
 
     // Restart timer
@@ -205,6 +217,7 @@ amxd_status_t _Reset(amxd_object_t* object,
     tempsensor_info->low_alarm_time = def_time;
     tempsensor_info->high_alarm_time = def_time;
     tempsensor_info->reset_time = the_time;
+    tempsensor_alarm_reset(tempsensor_info);
 
     // Transactionnal values: Enable, PollingInterval, LowAlarmValue, HighAlarmValue...
     // Enable to 0

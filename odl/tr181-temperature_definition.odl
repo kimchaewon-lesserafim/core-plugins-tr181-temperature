@@ -213,18 +213,29 @@
             }
 
             /**
+            * Alarm enabled parameter. Indicates whether this sensor will be used to detect overheating and emit the relevant signal or not.
+            * @version V1.0
+            */
+            %protected bool "AlarmEnabled" = false;
+
+            /**
             * Resets the temperature sensor.
             * When used all the parameters are set to their original state and the sensor is disabled. 
             * The user will have to enable the sensor himself by triggering the "Enable" parameter.
             */
             void Reset();
         }
+
+        /**
+         * Event to indicate overheating.
+         */
+        event "HighTemperatureAlarm!";
     }
 }
 
 %populate{
     on event "dm:object-changed" call tempsensor_update
-        filter 'path matches "^TemperatureStatus\.TemperatureSensor\.[0-9]+\.$" && (contains("parameters.PollingInterval") || contains("parameters.HighAlarmValue") || contains("parameters.LowAlarmValue"))';
+        filter 'path matches "^TemperatureStatus\.TemperatureSensor\.[0-9]+\.$" && (contains("parameters.PollingInterval") || contains("parameters.HighAlarmValue") || contains("parameters.LowAlarmValue") || contains("parameters.AlarmEnabled"))';
     on event "dm:object-changed" call tempsensor_toggled
         filter 'path matches "TemperatureStatus\.TemperatureSensor\.[0-9]+\.$" && contains("parameters.Enable")';
 }

@@ -107,6 +107,9 @@ typedef struct {
     int32_t high_alarm_value;
     amxc_ts_t high_alarm_time;
 
+    bool alarm_enabled;     /* sensor is part of the thermal mitigation */
+    bool alarm_state;       /* whether the sensor is currently in alarm-on state or not */
+    int32_t hysteresis;
 } tempsensor_info_t;
 
 // Misc functions
@@ -125,6 +128,12 @@ bool tempsensor_device_exists(const char* device_name);
 int32_t probe_tempsensor(const char* name, int32_t scaling_parameter);
 // Update function
 void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv);
+
+uint32_t get_hysteresis(void);
+uint32_t get_overheated_sensors(void);
+void set_overheated_sensors(uint32_t s);
+void tempsensor_handle_alarms(tempsensor_info_t* info);
+void tempsensor_alarm_reset(tempsensor_info_t* info);
 
 #ifdef __cplusplus
 }

@@ -4,6 +4,7 @@
     prefix_ = "X_PRPL-COM_";
     unknown_time = "0001-01-01T00:00:00Z";
     bad_temp = -274;
+    hysteresis = 3;
     
     %global odl = {
         dm-defaults = "mock_defaults.odl"
