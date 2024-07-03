@@ -1,24 +1,29 @@
 #!/bin/sh
 
-source /usr/lib/amx/scripts/amx_init_functions.sh
-[ -f /etc/environment ] && source /etc/environment
-ulimit -c ${ULIMIT_CONFIGURATION:-0}
+. /usr/lib/amx/scripts/amx_init_functions.sh
+
 name="tr181-temperature"
+datamodel_root="TemperatureStatus"
 
 case $1 in
-    start|boot)
-        ${name} -D
+    boot)
+        process_boot ${name} -D
         ;;
-    stop|shutdown)
-        process_stop_shutdown ${name} 5
+    start)
+        process_start ${name} -D
         ;;
-    debuginfo)
-        ba-cli "TemperatureStatus.?"
+    stop)
+        process_stop ${name}
+        ;;
+    shutdown)
+        process_shutdown ${name}
         ;;
     restart)
         $0 stop
-        sleep 1
         $0 start
+        ;;
+    debuginfo)
+        process_debug_info ${datamodel_root}
         ;;
     *)
         echo "Usage : $0 [start|boot|stop|shutdown|debuginfo|restart]"
