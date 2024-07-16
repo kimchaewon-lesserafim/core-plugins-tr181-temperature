@@ -73,7 +73,7 @@
             * A value of -274 (which is below absolute zero) indicates a good reading has not been obtained since last reset.
             * @version V1.0
             */
-            %read-only int32 Value {
+            %volatile %read-only int32 Value {
                 on action validate call check_minimum "${bad_temp}";
                 default "${bad_temp}";
             }
@@ -84,7 +84,7 @@
             * The Unknown Time value, as defined in [TR-106], indicates a good reading has not been obtained since last reset.
             * @version V1.0
             */
-            %read-only datetime LastUpdate {
+            %volatile %read-only datetime LastUpdate {
                 default "${unknown_time}";
             }
 
