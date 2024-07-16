@@ -1,3 +1,9 @@
+tr181-temperature (0.4.2) unstable; urgency=medium
+
+  * [tr181-temperature] High CPU usage for sysbus process
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 16 Jul 2024 10:36:59 +0000
+
 tr181-temperature (0.4.1) unstable; urgency=medium
 
 

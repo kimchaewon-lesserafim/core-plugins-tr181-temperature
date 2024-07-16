@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.2 - 2024-07-16(10:36:59 +0000)
+
+### Fixes
+
+- [tr181-temperature] High CPU usage for sysbus process
+
 ## Release v0.4.1 - 2024-07-08(06:57:26 +0000)
 
 ## Release v0.4.0 - 2024-06-29(07:40:50 +0000)
