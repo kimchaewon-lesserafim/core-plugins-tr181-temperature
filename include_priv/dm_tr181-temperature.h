@@ -95,6 +95,7 @@ amxd_status_t _Reset(amxd_object_t* object,
                      amxd_function_t* func,
                      amxc_var_t* args,
                      amxc_var_t* ret);
+amxd_status_t tempsensor_reset(amxd_object_t* object);
 
 #ifdef __cplusplus
 }

@@ -135,12 +135,14 @@ void test_wait_for_alarm(UNUSED void** state) {
     tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
     assert_non_null(tempsensor_info);
 
-    /* Setup TempSensor so that it detects overheating */
     amxut_dm_param_set(bool, "TemperatureStatus.TemperatureSensor.1.", "Enable", true);
+    amxut_bus_handle_events();
+
+    /* Setup TempSensor so that it detects overheating */
     amxut_dm_param_set(bool, "TemperatureStatus.TemperatureSensor.1.", "AlarmEnabled", true);
     amxut_dm_param_set(int32_t, "TemperatureStatus.TemperatureSensor.1.", "HighAlarmValue", 49);
 
-    /* Check that 1second before the hysteresis oh_status is false */
+    /* Check that 1 second before the hysteresis oh_status is false */
     amxut_timer_go_to_future_ms(tempsensor_info->polling_interval * (hysteresis - 1) - 1000);
     assert_false(oh_status);
 

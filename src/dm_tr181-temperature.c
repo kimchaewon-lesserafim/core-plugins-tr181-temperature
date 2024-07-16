@@ -174,6 +174,15 @@ void _tempsensor_toggled(UNUSED const char* const sig_name,
     tempsensor_info->enabled = enable;
     tempsensor_info->err = false;
 
+    if(enable) {
+        if(!tempsensor_info->tog_reset) {
+            tempsensor_info->tog_reset = true;
+            tempsensor_reset(tempsensor_object);
+        } else {
+            tempsensor_info->tog_reset = false;
+        }
+    }
+
     // Restart timer
     amxp_timer_set_interval(tempsensor_info->polling_timer, tempsensor_info->polling_interval);
     when_failed_trace(amxp_timer_start(tempsensor_info->polling_timer, 0), exit, ERROR, "Could not start the timer");
@@ -182,10 +191,26 @@ exit:
     SAH_TRACEZ_OUT(ME);
 }
 
-amxd_status_t _Reset(amxd_object_t* object,
+amxd_status_t _Reset(amxd_object_t* tempsensor_object,
                      UNUSED amxd_function_t* func,
                      UNUSED amxc_var_t* args,
                      UNUSED amxc_var_t* ret) {
+    amxd_status_t retval = amxd_status_unknown_error;
+    tempsensor_info_t* tempsensor_info = NULL;
+
+    when_null_trace(tempsensor_object, exit, ERROR, "TemperatureSensor object could not be found");
+    when_null_trace(tempsensor_object->priv, exit, ERROR, "TemperatureSensor has no private data");
+
+    tempsensor_info = (tempsensor_info_t*) tempsensor_object->priv;
+    tempsensor_info->tog_reset = true;
+
+    retval = tempsensor_reset(tempsensor_object);
+
+exit:
+    return retval;
+}
+
+amxd_status_t tempsensor_reset(amxd_object_t* object) {
     SAH_TRACEZ_IN(ME);
     amxd_status_t retval = amxd_status_unknown_error;
     amxd_trans_t trans;
@@ -194,12 +219,14 @@ amxd_status_t _Reset(amxd_object_t* object,
     tempsensor_info_t* tempsensor_info = NULL;
     char* def_time_string = get_unknown_time();
     int32_t bad_temp = get_bad_temp();
+    bool tog_state = false;
 
     amxd_trans_init(&trans);
 
     when_null_trace(object, exit, ERROR, "TemperatureSensor object could not be found");
     when_null_trace(object->priv, exit, ERROR, "TemperatureSensor has no private data");
     tempsensor_info = (tempsensor_info_t*) object->priv;
+    tog_state = amxd_object_get_value(bool, object, "Enable", NULL);
 
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, object);
@@ -221,7 +248,7 @@ amxd_status_t _Reset(amxd_object_t* object,
 
     // Transactionnal values: Enable, PollingInterval, LowAlarmValue, HighAlarmValue...
     // Enable to 0
-    amxd_trans_set_value(bool, &trans, "Enable", 0);
+    amxd_trans_set_value(bool, &trans, "Enable", false);
     retval = amxd_trans_apply(&trans, get_dm());
     if(retval != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
@@ -251,9 +278,20 @@ amxd_status_t _Reset(amxd_object_t* object,
         SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
     }
 
+    if(tog_state) {
+        amxd_trans_clean(&trans);
+        amxd_trans_init(&trans);
+        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+        amxd_trans_select_object(&trans, object);
+        amxd_trans_set_value(bool, &trans, "Enable", true);
+        retval = amxd_trans_apply(&trans, get_dm());
+        if(retval != amxd_status_ok) {
+            SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
+        }
+    }
+
 exit:
     amxd_trans_clean(&trans);
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
-

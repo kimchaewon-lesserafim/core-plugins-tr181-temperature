@@ -195,6 +195,7 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     tempsensor_info->alarm_enabled = GET_BOOL(&tempsensor_params, "AlarmEnabled");
     tempsensor_info->alarm_state = false;
     tempsensor_info->hysteresis = 0;
+    tempsensor_info->tog_reset = false;
 
     amxc_ts_parse(&(tempsensor_info->low_alarm_time), def_time_string, strlen(def_time_string));
     amxc_ts_parse(&(tempsensor_info->high_alarm_time), def_time_string, strlen(def_time_string));

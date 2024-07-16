@@ -262,6 +262,7 @@ void test_reset(UNUSED void** state) {
     amxd_object_t* tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.1.");
     amxc_var_t ret;
     amxc_var_t arg;
+    amxd_trans_t trans;
     assert_non_null(tempsensor_obj);
     tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
     assert_non_null(tempsensor_info);
@@ -272,6 +273,13 @@ void test_reset(UNUSED void** state) {
     amxc_var_init(&ret);
     amxc_var_init(&arg);
     amxc_var_set_type(&arg, AMXC_VAR_ID_HTABLE);
+    amxd_trans_init(&trans);
+    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
+    amxd_trans_select_object(&trans, tempsensor_obj);
+
+    amxd_trans_set_value(bool, &trans, "Enable", 0);
+    assert_int_equal(amxd_trans_apply(&trans, &dm), amxd_status_ok);
+    handle_events();
 
     assert_int_not_equal(amxp_timer_get_state(tempsensor_info->polling_timer), amxp_timer_off);
 
@@ -312,4 +320,5 @@ void test_reset(UNUSED void** state) {
 
     amxc_var_clean(&ret);
     amxc_var_clean(&arg);
+    amxd_trans_clean(&trans);
 }
