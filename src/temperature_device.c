@@ -85,7 +85,6 @@ int32_t probe_tempsensor(const char* name, int32_t scaling_parameter) {
     int32_t temp = get_bad_temp() * scaling_parameter;
     amxc_string_t sensor_path;
     FILE* temp_file = NULL;
-    int i = 0;
     int matched_val = 0;
 
     amxc_string_init(&sensor_path, 0);
@@ -101,12 +100,6 @@ int32_t probe_tempsensor(const char* name, int32_t scaling_parameter) {
     }
 
     matched_val = fscanf(temp_file, "%d", &temp);
-    while(!feof(temp_file)) {
-        i = fscanf(temp_file, "%d", &temp);
-        if(i > matched_val) {
-            matched_val = i;
-        }
-    }
 
     if(matched_val < 1) {
         SAH_TRACEZ_ERROR(ME, "No temperature value could be read");
