@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.3 - 2024-07-22(13:58:24 +0000)
+
+### Other
+
+- [tr181-temperature] Temperature sensor is disabled after reset
+- [tr181-temperature] - Endless loop when thermal zone cannot be read
+
 ## Release v0.4.2 - 2024-07-16(10:36:59 +0000)
 
 ### Fixes
