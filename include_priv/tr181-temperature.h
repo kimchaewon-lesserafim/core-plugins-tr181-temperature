@@ -104,9 +104,11 @@ typedef struct {
 
     int32_t low_alarm_value;
     amxc_ts_t low_alarm_time;
+    bool low_alarm_set;
 
     int32_t high_alarm_value;
     amxc_ts_t high_alarm_time;
+    bool high_alarm_set;
 
     bool alarm_enabled;     /* sensor is part of the thermal mitigation */
     bool alarm_state;       /* whether the sensor is currently in alarm-on state or not */

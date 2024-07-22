@@ -152,12 +152,14 @@ void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv) {
         tempsensor_info->max_time = the_time;
     }
     // Low alarm
-    if((temp < tempsensor_info->low_alarm_value) && (tempsensor_info->low_alarm_value != bad_temp)) {
+    if((temp < tempsensor_info->low_alarm_value) && (tempsensor_info->low_alarm_value != bad_temp) && tempsensor_info->low_alarm_set) {
         tempsensor_info->low_alarm_time = the_time;
+        tempsensor_info->low_alarm_set = false;
     }
     // High alarm
-    if((temp > tempsensor_info->high_alarm_value) && (tempsensor_info->high_alarm_value != bad_temp)) {
+    if((temp > tempsensor_info->high_alarm_value) && ((tempsensor_info->high_alarm_value != bad_temp) && tempsensor_info->high_alarm_set)) {
         tempsensor_info->high_alarm_time = the_time;
+        tempsensor_info->high_alarm_set = false;
     }
     // Measured value
     tempsensor_info->value = temp;
