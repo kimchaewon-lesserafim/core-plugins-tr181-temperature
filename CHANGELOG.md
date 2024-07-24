@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.4 - 2024-07-24(06:43:33 +0000)
+
+### Other
+
+- [tr181-temperature] Temperature alarms not working as it should.
+
 ## Release v0.4.3 - 2024-07-22(13:58:24 +0000)
 
 ### Other

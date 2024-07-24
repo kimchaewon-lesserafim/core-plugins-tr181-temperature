@@ -1,3 +1,9 @@
+tr181-temperature (0.4.4) unstable; urgency=medium
+
+  * [tr181-temperature] Temperature alarms not working as it should.
+
+ -- SAH bot <sahbot@softathome.com>  Wed, 24 Jul 2024 06:43:33 +0000
+
 tr181-temperature (0.4.3) unstable; urgency=medium
 
   * [tr181-temperature] Temperature sensor is disabled after reset
