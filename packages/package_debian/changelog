@@ -1,3 +1,9 @@
+tr181-temperature (0.4.5) unstable; urgency=medium
+
+  * - [amx] Failing to restart processes with init scripts
+
+ -- SAH bot <sahbot@softathome.com>  Mon, 29 Jul 2024 06:07:14 +0000
+
 tr181-temperature (0.4.4) unstable; urgency=medium
 
   * [tr181-temperature] Temperature alarms not working as it should.
