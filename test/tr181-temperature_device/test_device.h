@@ -68,6 +68,7 @@ int test_teardown(void** state);
 
 void test_tempsensor_exists(void** state);
 void test_probe_tempsensor(void** state);
+void test_hwmon_path(void** state);
+void test_hwmon_probe_tempsensor(void** state);
 
 #endif
-

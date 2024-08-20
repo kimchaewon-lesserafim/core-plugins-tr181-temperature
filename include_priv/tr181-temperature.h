@@ -60,6 +60,7 @@ extern "C"
 {
 #endif
 
+#include <regex.h>
 #include <string.h>
 #include <stdint.h>
 #include <errno.h>
@@ -68,10 +69,13 @@ extern "C"
 #include <amxc/amxc.h>
 #include <amxc/amxc_macros.h>
 #include <amxp/amxp.h>
+#include <amxp/amxp_dir.h>
 #include <amxd/amxd_dm.h>
 #include <amxd/amxd_object.h>
 #include <amxd/amxd_transaction.h>
 #include <amxo/amxo.h>
+
+#define str_empty(txt) ((txt == NULL) || (*txt == 0))
 
 #define TEMPSENSOR_TR181_PATH "TemperatureStatus.TemperatureSensor"
 
@@ -80,9 +84,14 @@ extern "C"
 #define TEMPSENSOR_ST_ERROR "Error"
 
 #define TEMP_VAL "temp"
+#define HWMON_TEMP_VAL "temp[0-9]+_input"
+#define HWMON_STR_VAL "hwmon[0-9]+/temp[0-9]+_input"
 
 typedef struct {
     char* name;
+    char* hwmon_name;
+    char* hwmon_complete_sensor_path;
+    bool hwmon_dev;
     bool enabled;
     bool err;
     bool tog_reset;
@@ -127,16 +136,16 @@ int tempsensor_init_all(void);
 int tempsensor_init(amxd_object_t* tempsensor_instance);
 amxd_status_t tempsensor_info_clean(tempsensor_info_t** tempsensor_info);
 // Device functions
-bool tempsensor_device_exists(const char* device_name);
-int32_t probe_tempsensor(const char* name, int32_t scaling_parameter);
+bool tempsensor_device_exists(tempsensor_info_t* tempsensor_info);
+int32_t probe_tempsensor(tempsensor_info_t* tempsensor_info);
 // Update function
 void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv);
-
 uint32_t get_hysteresis(void);
 uint32_t get_overheated_sensors(void);
 void set_overheated_sensors(uint32_t s);
 void tempsensor_handle_alarms(tempsensor_info_t* info);
 void tempsensor_alarm_reset(tempsensor_info_t* info);
+void hwmon_path_to_name(tempsensor_info_t* tempsensor_info, const char* path);
 
 #ifdef __cplusplus
 }

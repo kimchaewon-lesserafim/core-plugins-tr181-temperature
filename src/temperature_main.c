@@ -148,12 +148,98 @@ amxd_status_t tempsensor_info_clean(tempsensor_info_t** tempsensor_info) {
 
     amxp_timer_delete(&(*tempsensor_info)->polling_timer);
     free((*tempsensor_info)->name);
+    free((*tempsensor_info)->hwmon_name);
+    free((*tempsensor_info)->hwmon_complete_sensor_path);
     free(*tempsensor_info);
     *tempsensor_info = NULL;
 
 exit:
     SAH_TRACEZ_OUT(ME);
     return amxd_status_ok;
+}
+
+static char* find_substring_regex(const char* input, const char* pattern) {
+    regex_t regex;
+    regmatch_t match;
+    char* matched_substring = NULL;
+    int start = 0;
+    int end = 0;
+
+    when_str_empty_trace(input, exit, ERROR, "Empty input for regex identification");
+    when_str_empty_trace(pattern, exit, ERROR, "Empty pattern for regex identification");
+
+    if(regcomp(&regex, pattern, REG_EXTENDED) != 0) {
+        return NULL;
+    }
+
+    if(regexec(&regex, input, 1, &match, 0) == 0) {
+        start = match.rm_so;
+        end = match.rm_eo;
+
+        matched_substring = (char*) malloc((end - start + 1) * sizeof(char));
+        if(matched_substring == NULL) {
+            regfree(&regex);
+            return NULL;
+        }
+
+        strncpy(matched_substring, input + start, end - start);
+        matched_substring[end - start] = '\0';
+    }
+
+    regfree(&regex);
+exit:
+    return matched_substring;
+}
+
+static bool delete_substring_regex(char* input, const char* pattern) {
+    regex_t regex;
+    regmatch_t match;
+    int start = 0;
+    int end = 0;
+    bool match_bool = false;
+
+    when_str_empty_trace(input, exit, ERROR, "Empty input for regex identification");
+    when_str_empty_trace(pattern, exit, ERROR, "Empty pattern for regex identification");
+
+    if(regcomp(&regex, pattern, REG_EXTENDED) != 0) {
+        return match_bool;
+    }
+
+    if(regexec(&regex, input, 1, &match, 0) == 0) {
+        start = match.rm_so;
+        end = match.rm_eo;
+
+        memmove(input + start, input + end, strlen(input) - end + 1);
+        match_bool = true;
+    }
+
+    regfree(&regex);
+exit:
+    return match_bool;
+}
+
+//Conversion function for hwmon* sensors
+void hwmon_path_to_name(tempsensor_info_t* tempsensor_info, const char* path) {
+    char* str = NULL;
+    const char* hwmon_pattern = HWMON_STR_VAL;
+    const char* hwmon_temp_pattern = HWMON_TEMP_VAL;
+
+    when_str_empty_trace(path, exit, ERROR, "Empty path provided");
+    when_null_trace(tempsensor_info, exit, ERROR, "Tempsensor structure empty");
+    str = (char*) malloc(strlen(path) + 1);
+    if(str == NULL) {
+        free(tempsensor_info->name);
+        tempsensor_info->name = strdup(path);
+        goto exit;
+    }
+    strcpy(str, path);
+    tempsensor_info->hwmon_dev = delete_substring_regex(str, hwmon_pattern);
+    free(tempsensor_info->name);
+    tempsensor_info->name = str;
+    free(tempsensor_info->hwmon_name);
+    tempsensor_info->hwmon_name = tempsensor_info->hwmon_dev ? find_substring_regex(path, hwmon_temp_pattern) : NULL;
+exit:
+    return;
 }
 
 /**
@@ -179,7 +265,8 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     when_failed_trace(retval, exit, ERROR, "Could not read parameters from temp sensor object");
 
     tempsensor_info = tempsensor_instance->priv;
-    tempsensor_info->name = strdup(GET_CHAR(&tempsensor_params, "Name"));
+    //Function that aims to support changing hwmon* entries
+    hwmon_path_to_name(tempsensor_info, GET_CHAR(&tempsensor_params, "Name"));
     tempsensor_info->enabled = GET_BOOL(&tempsensor_params, "Enable");
     tempsensor_info->scaling_parameter = GET_UINT32(&tempsensor_params, "ScalingParameter");
 
@@ -203,7 +290,7 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     amxc_ts_parse(&(tempsensor_info->high_alarm_time), def_time_string, strlen(def_time_string));
 
     //Check that the temp sensor exists
-    if(!tempsensor_device_exists(tempsensor_info->name)) {
+    if(!tempsensor_device_exists(tempsensor_info)) {
         SAH_TRACEZ_ERROR(ME, "Temperature sensor %s does not exist", tempsensor_info->name);
         tempsensor_info->err = true;
     }

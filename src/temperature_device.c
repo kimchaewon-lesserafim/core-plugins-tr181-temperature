@@ -65,37 +65,78 @@
 
 #define ME "tmp_dev"
 
-bool tempsensor_device_exists(const char* device_name) {
+static int scan_callback(const char* name, void* priv) {
+    int rv = 1;
+    tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) priv;
+
+    when_null(tempsensor_info, exit);
+    when_str_empty(name, exit);
+
+    free(tempsensor_info->hwmon_complete_sensor_path);
+    tempsensor_info->hwmon_complete_sensor_path = strdup(name);
+    rv = 0;
+exit:
+    return rv;
+}
+
+bool tempsensor_device_exists(tempsensor_info_t* tempsensor_info) {
     SAH_TRACEZ_IN(ME);
     bool retval = false;
     struct stat s_dev = {0};
+    amxc_string_t filter;
 
-    when_str_empty(device_name, exit);
+    amxc_string_init(&filter, 0);
 
-    if(stat(device_name, &s_dev) == 0) {
-        retval = true;
+    when_null(tempsensor_info, exit);
+
+    if(tempsensor_info->hwmon_dev) {
+        when_str_empty_trace(tempsensor_info->name, exit, ERROR, "Path of the hwmon sensor empty in structure");
+        amxc_string_setf(&filter, "d_type == DT_REG && d_name matches '%s'", tempsensor_info->hwmon_name);
+        amxp_dir_scan(tempsensor_info->name, amxc_string_get(&filter, 0), true, scan_callback, (void*) tempsensor_info);
+
+        if(!str_empty(tempsensor_info->hwmon_complete_sensor_path)) {
+            retval = true;
+        }
+    } else {
+        when_str_empty_trace(tempsensor_info->name, exit, ERROR, "Path of the sensor empty in structure");
+        if(stat(tempsensor_info->name, &s_dev) == 0) {
+            retval = true;
+        }
     }
+
 exit:
+    amxc_string_clean(&filter);
     SAH_TRACEZ_OUT(ME);
     return retval;
 }
 
-int32_t probe_tempsensor(const char* name, int32_t scaling_parameter) {
+int32_t probe_tempsensor(tempsensor_info_t* tempsensor_info) {
     SAH_TRACEZ_IN(ME);
-    int32_t temp = get_bad_temp() * scaling_parameter;
+    int32_t temp = 0;
     amxc_string_t sensor_path;
     FILE* temp_file = NULL;
     int matched_val = 0;
+    int32_t scaling_parameter = 1;
 
     amxc_string_init(&sensor_path, 0);
 
-    when_str_empty_trace(name, exit, ERROR, "Could not read temp sensor value");
+    temp = get_bad_temp();
 
-    amxc_string_setf(&sensor_path, "%s/%s", name, TEMP_VAL);
+    when_null(tempsensor_info, exit);
+    temp *= tempsensor_info->scaling_parameter;
+    scaling_parameter = tempsensor_info->scaling_parameter;
+
+    if(tempsensor_info->hwmon_dev) {
+        when_str_empty_trace(tempsensor_info->hwmon_complete_sensor_path, exit, ERROR, "Could not read hwmon temp sensor value");
+        amxc_string_setf(&sensor_path, "%s", tempsensor_info->hwmon_complete_sensor_path);
+    } else {
+        when_str_empty_trace(tempsensor_info->name, exit, ERROR, "Could not read temp sensor value");
+        amxc_string_setf(&sensor_path, "%s/%s", tempsensor_info->name, TEMP_VAL);
+    }
 
     temp_file = fopen(amxc_string_get(&sensor_path, 0), "r");
     if(temp_file == NULL) {
-        SAH_TRACEZ_ERROR(ME, "Failed to open temperature file of %s. Err message: %s", name, strerror(errno));
+        SAH_TRACEZ_ERROR(ME, "Failed to open temperature file of %s. Err message: %s", tempsensor_info->name, strerror(errno));
         goto exit;
     }
 

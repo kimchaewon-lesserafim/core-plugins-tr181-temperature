@@ -70,4 +70,3 @@ void test_start_plugin(void** state);
 void test_stop_plugin(void** state);
 
 #endif
-

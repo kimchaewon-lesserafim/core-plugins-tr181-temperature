@@ -71,4 +71,3 @@ void test_update(void** state);
 void test_reset(void** state);
 
 #endif
-

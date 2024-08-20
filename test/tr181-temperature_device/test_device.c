@@ -140,21 +140,71 @@ void test_tempsensor_exists(UNUSED void** state) {
     amxd_object_t* tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.1.");
     assert_non_null(tempsensor_obj);
     tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    tempsensor_info_t* tempsensor_info_wrong = calloc(1, sizeof(tempsensor_info_t));
     assert_non_null(tempsensor_info);
+
+    free(tempsensor_info_wrong->name);
+    tempsensor_info_wrong->name = strdup("thermal_zone1");
+
     //Should exist
-    assert_true(tempsensor_device_exists(tempsensor_info->name));
+    assert_true(tempsensor_device_exists(tempsensor_info));
     //Should not exist
-    assert_false(tempsensor_device_exists("thermal_zone1"));
+    assert_false(tempsensor_device_exists(tempsensor_info_wrong));
+
+    tempsensor_info_clean(&tempsensor_info_wrong);
 }
 
 void test_probe_tempsensor(UNUSED void** state) {
     amxd_object_t* tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.1.");
     assert_non_null(tempsensor_obj);
     tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    tempsensor_info_t* tempsensor_info_wrong = calloc(1, sizeof(tempsensor_info_t));
     assert_non_null(tempsensor_info);
+
+    free(tempsensor_info_wrong->name);
+    tempsensor_info_wrong->name = strdup("thermal_zone1");
+    tempsensor_info_wrong->scaling_parameter = tempsensor_info->scaling_parameter;
+
     //should return a value
-    assert_int_equal(probe_tempsensor(tempsensor_info->name, tempsensor_info->scaling_parameter), 50);
+    assert_int_equal(probe_tempsensor(tempsensor_info), 50);
     //Should return -274
-    assert_int_equal(probe_tempsensor("thermal_zone1", tempsensor_info->scaling_parameter), -274);
+    assert_int_equal(probe_tempsensor(tempsensor_info_wrong), -274);
+
+    tempsensor_info_clean(&tempsensor_info_wrong);
 }
 
+void test_hwmon_path(UNUSED void** state) {
+    amxd_object_t* tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.3.");
+    assert_non_null(tempsensor_obj);
+    tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    assert_non_null(tempsensor_info);
+
+    //Should exist
+    assert_true(tempsensor_device_exists(tempsensor_info));
+
+    tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.4.");
+    assert_non_null(tempsensor_obj);
+    tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    assert_non_null(tempsensor_info);
+
+    //Should not exist
+    assert_false(tempsensor_device_exists(tempsensor_info));
+}
+
+void test_hwmon_probe_tempsensor(UNUSED void** state) {
+    amxd_object_t* tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.3.");
+    assert_non_null(tempsensor_obj);
+    tempsensor_info_t* tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    assert_non_null(tempsensor_info);
+
+    //Should give a temp
+    assert_int_equal(probe_tempsensor(tempsensor_info), 50);
+
+    tempsensor_obj = amxd_dm_findf(&dm, "TemperatureStatus.TemperatureSensor.4.");
+    assert_non_null(tempsensor_obj);
+    tempsensor_info = (tempsensor_info_t*) tempsensor_obj->priv;
+    assert_non_null(tempsensor_info);
+
+    //Should not give a temp
+    assert_int_equal(probe_tempsensor(tempsensor_info), -274);
+}

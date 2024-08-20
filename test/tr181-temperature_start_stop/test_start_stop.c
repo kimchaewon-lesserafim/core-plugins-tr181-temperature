@@ -136,4 +136,3 @@ void test_stop_plugin(UNUSED void** state) {
     assert_null(get_dm());
     assert_null(get_parser());
 }
-

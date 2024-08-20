@@ -70,7 +70,9 @@
 int main(void) {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_tempsensor_exists),
-        cmocka_unit_test(test_probe_tempsensor)
+        cmocka_unit_test(test_probe_tempsensor),
+        cmocka_unit_test(test_hwmon_path),
+        cmocka_unit_test(test_hwmon_probe_tempsensor)
     };
     return cmocka_run_group_tests(tests, test_setup, test_teardown);
 }
