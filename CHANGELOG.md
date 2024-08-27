@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.7 - 2024-08-27(12:10:06 +0000)
+
+### Other
+
+- Temperature Sensor support can't handle hwmon
+
 ## Release v0.4.6 - 2024-07-29(13:24:38 +0000)
 
 ## Release v0.4.5 - 2024-07-29(06:07:14 +0000)
