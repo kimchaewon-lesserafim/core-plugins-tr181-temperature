@@ -1,3 +1,9 @@
+tr181-temperature (0.4.8) unstable; urgency=medium
+
+  * [Security][AppArmor] Apparmor must be available on PRPL builds
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 10 Sep 2024 07:21:54 +0000
+
 tr181-temperature (0.4.7) unstable; urgency=medium
 
   * Temperature Sensor support can't handle hwmon
