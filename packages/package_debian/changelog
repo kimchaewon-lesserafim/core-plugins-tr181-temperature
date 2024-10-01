@@ -1,3 +1,8 @@
+tr181-temperature (0.4.9) unstable; urgency=medium
+
+
+ -- SAH bot <sahbot@softathome.com>  Tue, 01 Oct 2024 16:23:31 +0000
+
 tr181-temperature (0.4.8) unstable; urgency=medium
 
   * [Security][AppArmor] Apparmor must be available on PRPL builds
