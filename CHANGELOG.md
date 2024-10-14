@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.10 - 2024-10-14(14:25:14 +0000)
+
+### Other
+
+- populate TemperatureStatus
+
 ## Release v0.4.9 - 2024-10-01(16:23:30 +0000)
 
 ## Release v0.4.8 - 2024-09-10(07:21:53 +0000)
