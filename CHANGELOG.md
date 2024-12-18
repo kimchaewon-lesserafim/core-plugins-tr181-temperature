@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.4.11 - 2024-12-18(08:39:00 +0000)
+
+### Other
+
+- [Overheating] Enable alams and configure thresholds
+
 ## Release v0.4.10 - 2024-10-14(14:25:14 +0000)
 
 ### Other
