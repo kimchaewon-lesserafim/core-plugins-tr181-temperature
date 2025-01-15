@@ -1,0 +1,110 @@
+name: tr181-temperature
+
+short_description: "TR-181 compatible plugin for device temperature management"
+long_description: ""
+
+# Allowed types: example, library, plugin, application, module and configuration
+type: plugin
+category: amx
+
+urls:
+  opensource: "https://gitlab.com/prpl-foundation/components/core/plugins/tr181-temperature"
+
+licenses:
+- name: "BSD-2-Clause-Patent"
+
+configs:
+  CONFIG_SAH_AMX_TR181_TEMPERATURE:
+    super: True
+    default: y
+    type: bool
+    description: "Build a tr181 compatible temperature manager"
+  CONFIG_SAH_AMX_TR181_TEMPERATURE_ORDER:
+    depends: CONFIG_SAH_AMX_TR181_TEMPERATURE
+    default: 15
+    type: int
+    description: "Start up order"
+  CONFIG_SAH_AMX_TR181_TEMPERATURE_RUN_AS_USER:
+    depends: CONFIG_SAH_AMX_TR181_TEMPERATURE
+    default: "tr181_app"
+    type: string
+    description: "User will be used for the tr181-temperature plugin"
+  CONFIG_SAH_AMX_TR181_TEMPERATURE_RUN_AS_GROUP:
+    depends: CONFIG_SAH_AMX_TR181_TEMPERATURE
+    default: "tr181_app"
+    type: string
+    description: "Group will be used for the tr181-temperature plugin"
+
+
+makefiles:
+  compile:
+    - directory: "src"
+    - directory: "odl"
+  clean:
+    - directory: "src"
+    - directory: "test"
+    - directory: "odl"
+  test:
+    - directory: "test"
+      target: "run"
+    - directory: "test"
+      target: "coverage"
+
+artifacts:
+- source: "odl/*.odl"
+  destination: "/etc/amx/$(COMPONENT)/"
+  permissions: "0644"
+- source: "odl/defaults.d/*"
+  destination: "/etc/amx/$(COMPONENT)/defaults.d/"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_mapping.odl"
+  destination: "/etc/amx/tr181-device/extensions/02_device-temperature_mapping.odl"
+  permissions: "0644"
+- source: "odl/$(COMPONENT)_caps.odl"
+  destination: "/etc/amx/$(COMPONENT)/$(COMPONENT)_caps.odl"
+  permissions: "0644"
+- source: "output/$(MACHINE)/$(COMPONENT).so"
+  destination: "/usr/lib/amx/$(COMPONENT)/$(COMPONENT).so"
+  permissions: "0644"
+  version: False
+- source: "scripts/$(COMPONENT).sh"
+  destination: "$(INITDIR)/$(COMPONENT)"
+  permissions: "0755"
+  debug:
+    order: $(CONFIG_SAH_AMX_TR181_TEMPERATURE_ORDER)
+  init:
+    start: $(CONFIG_SAH_AMX_TR181_TEMPERATURE_ORDER)
+    stop: $(CONFIG_SAH_AMX_TR181_TEMPERATURE_ORDER)
+- source: "$(BINDIR)/amxrt"
+  destination: "$(BINDIR)/$(COMPONENT)"
+  symbolic: "True"
+
+dependencies:
+  compile:
+  - name: "libamxc"
+    min: "*"
+  - name: "libamxp"
+    min: "*"
+  - name: "libamxd"
+    min: "*"
+  - name: "libamxo"
+    min: "*"
+  - name: "libsahtrace"
+    min: "*"
+  - name: "mod-dmext"
+    min: "*"
+
+  runtime:
+  - name: "libamxc"
+  - name: "libamxp"
+  - name: "libamxd"
+  - name: "libamxo"
+  - name: "libsahtrace"
+  - name: "amxrt"
+  - name: "mod-dmext"
+
+doc:
+  parser: "amx"
+  odl:
+    - "odl/$(COMPONENT).odl"
+    - "odl/$(COMPONENT)_definition.odl"
