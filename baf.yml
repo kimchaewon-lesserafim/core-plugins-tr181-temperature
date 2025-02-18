@@ -102,6 +102,7 @@ dependencies:
   - name: "libsahtrace"
   - name: "amxrt"
   - name: "mod-dmext"
+  - name: "ucode-mod-fs"
 
 doc:
   parser: "amx"
