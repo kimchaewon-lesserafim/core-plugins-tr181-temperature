@@ -1,12 +1,11 @@
 #include "mod_sahtrace.odl";
 #include "mod_apparmor.odl";
-#include "global_amxb_timeouts.odl";
+#include "global_variables.odl";
 
 %config {
     name = "tr181-temperature";
     definition_file = "${name}_definition.odl";
     storage-path = "${rw_data_path}/${name}/";
-    prefix_ = "X_PRPL-COM_";
     unknown_time = "0001-01-01T00:00:00Z";
     bad_temp = -274;
     hysteresis = 3;
