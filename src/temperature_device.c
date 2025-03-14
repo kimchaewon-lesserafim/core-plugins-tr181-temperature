@@ -143,7 +143,7 @@ int32_t probe_tempsensor(tempsensor_info_t* tempsensor_info) {
     matched_val = fscanf(temp_file, "%d", &temp);
 
     if(matched_val < 1) {
-        SAH_TRACEZ_ERROR(ME, "No temperature value could be read");
+        SAH_TRACEZ_INFO(ME, "No temperature value could be read");
     }
     fclose(temp_file);
 exit:
