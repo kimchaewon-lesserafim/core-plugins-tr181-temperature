@@ -77,7 +77,8 @@ extern "C"
 
 #define str_empty(txt) ((txt == NULL) || (*txt == 0))
 
-#define TEMPSENSOR_TR181_PATH "TemperatureStatus.TemperatureSensor"
+#define TEMPSTATUS_TR181_PATH "TemperatureStatus."
+#define TEMPSENSOR_TR181_PATH TEMPSTATUS_TR181_PATH "TemperatureSensor"
 
 #define TEMPSENSOR_ST_DISABLED "Disabled"
 #define TEMPSENSOR_ST_ENABLED "Enabled"
@@ -100,6 +101,7 @@ typedef struct {
     uint32_t polling_interval;
     uint32_t def_polling_interval;
     int32_t scaling_parameter; // Unsigned content but signed type as it has to be multiplied to signed values too.
+    uint32_t retry_nb;         // number of retry before going to error state
 
     int32_t value;
     amxc_ts_t last_update;
@@ -132,6 +134,7 @@ amxc_var_t* get_config(void);
 amxd_object_t* get_object(const char* path);
 char* get_unknown_time(void);
 int32_t get_bad_temp(void);
+uint32_t get_retry(void);
 int tempsensor_init_all(void);
 int tempsensor_init(amxd_object_t* tempsensor_instance);
 amxd_status_t tempsensor_info_clean(tempsensor_info_t** tempsensor_info);

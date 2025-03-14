@@ -7,6 +7,17 @@
     */
     object TemperatureStatus{
         /**
+         * Retry allow to retry the reading of the sensor if something went wrong.
+         * This can happen at boot when sensors are being initialized in kernel space.
+         * If the number of retry is reached, the sensor is put in error.
+         * The minimum value for this parameter is 1.
+         * @version 1.0
+         */
+        %protected uint32 NbRetry = 50 {
+            on action validate call check_minimum 1;
+        }
+
+        /**
         * List of all temperature sensors running on the device.
         * @version V1.0
         */

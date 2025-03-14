@@ -112,6 +112,10 @@ int32_t get_bad_temp(void) {
     return app.bad_temp;
 }
 
+uint32_t get_retry(void) {
+    return amxd_object_get_uint32_t(amxd_dm_findf(get_dm(), TEMPSTATUS_TR181_PATH), "NbRetry", NULL);
+}
+
 char* get_unknown_time(void) {
     SAH_TRACEZ_IN(ME);
     SAH_TRACEZ_OUT(ME);
@@ -273,6 +277,7 @@ static int init_tempsensors(amxd_object_t* tempsensor_instance) {
     interval = GET_INT32(&tempsensor_params, "PollingInterval") * 1000;
     tempsensor_info->def_polling_interval = GET_INT32(&tempsensor_params, "DefaultPollingInterval") * 1000;
     tempsensor_info->polling_interval = (interval > 0) ? interval : tempsensor_info->def_polling_interval;
+    tempsensor_info->retry_nb = 0;
 
     tempsensor_info->low_alarm_value = GET_INT32(&tempsensor_params, "LowAlarmValue");
     tempsensor_info->high_alarm_value = GET_INT32(&tempsensor_params, "HighAlarmValue");
