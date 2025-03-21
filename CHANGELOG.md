@@ -8,6 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.0 - 2025-03-21(09:19:46 +0000)
+
+### Other
+
+- adapt synt to prpl-foundation
+- [Plugin][tr181-temperature] Replace prefix X_PRPL-COM by X_PRLPWARE-COM within global variable call
+
 ## Release v0.4.11 - 2024-12-18(08:39:00 +0000)
 
 ### Other

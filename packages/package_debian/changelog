@@ -1,3 +1,10 @@
+tr181-temperature (0.5.0) unstable; urgency=medium
+
+  * adapt synt to prpl-foundation
+  * [Plugin][tr181-temperature] Replace prefix X_PRPL-COM by X_PRLPWARE-COM within global variable call
+
+ -- SAH bot <sahbot@softathome.com>  Fri, 21 Mar 2025 09:19:47 +0000
+
 tr181-temperature (0.4.11) unstable; urgency=medium
 
   * [Overheating] Enable alams and configure thresholds
