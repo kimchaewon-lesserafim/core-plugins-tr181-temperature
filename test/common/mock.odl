@@ -1,7 +1,7 @@
 %config {
     name = "tr181-temperature";
     definition_file = "${name}_definition.odl";
-    prefix_ = "X_PRPL-COM_";
+    global_vendor_prefix_ = "X_TEST-COM_";
     unknown_time = "0001-01-01T00:00:00Z";
     bad_temp = -274;
     hysteresis = 3;
