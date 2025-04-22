@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.1 - 2025-04-22(13:06:34 +0000)
+
+### Other
+
+- - [tr181-temperatur] WiFi TemperatureStatus.TemperatureSensor.*.Status="Error"
+
 ## Release v0.5.0 - 2025-03-21(09:19:46 +0000)
 
 ### Other
