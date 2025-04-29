@@ -8,6 +8,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 
+## Release v0.5.2 - 2025-04-29(12:43:07 +0000)
+
+### Other
+
+- [Import] [tr181-temperature] Missing runtime dependency on ucode-mod-fs
+
 ## Release v0.5.1 - 2025-04-22(13:06:34 +0000)
 
 ### Other
