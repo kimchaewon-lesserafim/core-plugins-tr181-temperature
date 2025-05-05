@@ -120,7 +120,7 @@ char* get_unknown_time(void) {
 
 const char* get_prefix(void) {
     SAH_TRACEZ_IN(ME);
-    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "prefix_");
+    amxc_var_t* setting = amxo_parser_get_config(get_parser(), "global_vendor_prefix_");
     SAH_TRACEZ_OUT(ME);
     return amxc_var_constcast(cstring_t, setting);
 }
