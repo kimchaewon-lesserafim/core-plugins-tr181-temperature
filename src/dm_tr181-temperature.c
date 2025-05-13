@@ -167,6 +167,7 @@ void _tempsensor_toggled(UNUSED const char* const sig_name,
                          const amxc_var_t* const data,
                          UNUSED void* const priv) {
     SAH_TRACEZ_IN(ME);
+
     amxd_object_t* tempsensor_object = amxd_dm_signal_get_object(get_dm(), data);
     tempsensor_info_t* tempsensor_info = NULL;
     bool enable = GETP_BOOL(data, "parameters.Enable.to");
@@ -183,12 +184,7 @@ void _tempsensor_toggled(UNUSED const char* const sig_name,
     tempsensor_info->err = false;
 
     if(enable) {
-        if(!tempsensor_info->tog_reset) {
-            tempsensor_info->tog_reset = true;
-            tempsensor_reset(tempsensor_object);
-        } else {
-            tempsensor_info->tog_reset = false;
-        }
+        tempsensor_reset(tempsensor_object);
     }
 
     // Restart timer
@@ -204,13 +200,9 @@ amxd_status_t _Reset(amxd_object_t* tempsensor_object,
                      UNUSED amxc_var_t* args,
                      UNUSED amxc_var_t* ret) {
     amxd_status_t retval = amxd_status_unknown_error;
-    tempsensor_info_t* tempsensor_info = NULL;
 
     when_null_trace(tempsensor_object, exit, ERROR, "TemperatureSensor object could not be found");
     when_null_trace(tempsensor_object->priv, exit, ERROR, "TemperatureSensor has no private data");
-
-    tempsensor_info = (tempsensor_info_t*) tempsensor_object->priv;
-    tempsensor_info->tog_reset = true;
 
     retval = tempsensor_reset(tempsensor_object);
 
@@ -227,20 +219,10 @@ amxd_status_t tempsensor_reset(amxd_object_t* object) {
     tempsensor_info_t* tempsensor_info = NULL;
     char* def_time_string = get_unknown_time();
     int32_t bad_temp = get_bad_temp();
-    bool tog_state = false;
-
-    amxd_trans_init(&trans);
 
     when_null_trace(object, exit, ERROR, "TemperatureSensor object could not be found");
     when_null_trace(object->priv, exit, ERROR, "TemperatureSensor has no private data");
     tempsensor_info = (tempsensor_info_t*) object->priv;
-    tog_state = amxd_object_get_value(bool, object, "Enable", NULL);
-
-    amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-    amxd_trans_select_object(&trans, object);
-
-    // Stop the timer
-    when_failed_trace(amxp_timer_stop(tempsensor_info->polling_timer), exit, ERROR, "Could not stop the timer");
 
     // Some time
     amxc_ts_now(&the_time);
@@ -256,23 +238,10 @@ amxd_status_t tempsensor_reset(amxd_object_t* object) {
     tempsensor_info->low_alarm_set = true;
     tempsensor_alarm_reset(tempsensor_info);
 
-    // Transactionnal values: Enable, PollingInterval, LowAlarmValue, HighAlarmValue...
-    // Enable to 0
-    amxd_trans_set_value(bool, &trans, "Enable", false);
-    retval = amxd_trans_apply(&trans, get_dm());
-    if(retval != amxd_status_ok) {
-        SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
-    }
-    amxd_trans_clean(&trans);
-
-    // PollingInterval, LowAlarmValue, HighAlarmValue... to default values
     amxd_trans_init(&trans);
     amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
     amxd_trans_select_object(&trans, object);
 
-    amxd_trans_set_value(uint32_t, &trans, "PollingInterval", 0);
-    amxd_trans_set_value(int32_t, &trans, "LowAlarmValue", bad_temp);
-    amxd_trans_set_value(int32_t, &trans, "HighAlarmValue", bad_temp);
     amxd_trans_set_value(int32_t, &trans, "MaxValue", bad_temp);
     amxd_trans_set_value(int32_t, &trans, "MinValue", bad_temp);
     amxd_trans_set_value(int32_t, &trans, "Value", bad_temp);
@@ -286,18 +255,6 @@ amxd_status_t tempsensor_reset(amxd_object_t* object) {
     retval = amxd_trans_apply(&trans, get_dm());
     if(retval != amxd_status_ok) {
         SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
-    }
-
-    if(tog_state) {
-        amxd_trans_clean(&trans);
-        amxd_trans_init(&trans);
-        amxd_trans_set_attr(&trans, amxd_tattr_change_ro, true);
-        amxd_trans_select_object(&trans, object);
-        amxd_trans_set_value(bool, &trans, "Enable", true);
-        retval = amxd_trans_apply(&trans, get_dm());
-        if(retval != amxd_status_ok) {
-            SAH_TRACEZ_ERROR(ME, "Failed to apply transaction with error code %d", retval);
-        }
     }
 
 exit:

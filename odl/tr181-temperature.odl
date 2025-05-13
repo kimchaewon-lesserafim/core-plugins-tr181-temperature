@@ -11,11 +11,12 @@
     hysteresis = 3;
 
     odl = {
-        dm-save = false,
-        load-dm-events = false,
-        dm-save-on-changed = false,
+        dm-save = true,
+        load-dm-events = true,
+        dm-save-on-changed = true,
         dm-load = true,
-        dm-defaults = "defaults.d/"
+        dm-defaults = "defaults.d/",
+        dm-save-delay = 1000
     };
 
     sahtrace = {
