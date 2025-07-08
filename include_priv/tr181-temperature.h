@@ -94,7 +94,6 @@ typedef struct {
     bool hwmon_dev;
     bool enabled;
     bool err;
-    bool tog_reset;
 
     amxp_timer_t* polling_timer;
     uint32_t polling_interval;

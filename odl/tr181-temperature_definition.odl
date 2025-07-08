@@ -5,12 +5,12 @@
     * At most one entry in this table can exist with a given value for Name, or with a given value for Alias.
     * @version v1.0
     */
-    object TemperatureStatus{
+    %persistent object TemperatureStatus{
         /**
         * List of all temperature sensors running on the device.
         * @version V1.0
         */
-        object TemperatureSensor[] {
+        %persistent object TemperatureSensor[] {
             on action destroy call tempsensor_destroy;
             counted with TemperatureSensorNumberOfEntries;
 
@@ -26,8 +26,8 @@
             * Indicates whether or not the temperature sensor is enabled.
             * @version V1.0
             */               
-            bool Enable {
-                default false;
+            %persistent bool Enable {
+                default true;
             }
 
             /**
@@ -63,7 +63,7 @@
             * Name of this temperature sensor. This text MUST be sufficient to distinguish this temperature sensor from other temperature sensors.
             * @version V1.0
             */
-            %read-only string Name {
+            %persistent %read-only string Name {
                 on action validate call check_maximum_length 256;
             }
 
@@ -138,7 +138,7 @@
             * A change to this value will cause LowAlarmTime to be reset.
             * @version V1.0
             */
-            int32 LowAlarmValue {
+            %persistent int32 LowAlarmValue {
                 on action validate call check_minimum "${bad_temp}";
                 default "${bad_temp}";
             }
@@ -163,7 +163,7 @@
             * A change to this value will cause HighAlarmTime to be reset.
             * @version V1.0
             */
-            int32 HighAlarmValue {
+            %persistent int32 HighAlarmValue {
                 on action validate call check_minimum "${bad_temp}";
                 default "${bad_temp}";
             }
@@ -176,7 +176,7 @@
             * If the value is greater than 0 then the device MUST use this value as the polling interval.
             * @version V1.0
             */
-            uint32 PollingInterval {
+            %persistent uint32 PollingInterval {
                 default 0;
             }
 
@@ -196,7 +196,7 @@
             * Default polling interval. Used when PollingInterval is equal to 0.
             * @version V1.0
             */
-            %protected %read-only uint32 DefaultPollingInterval{
+            %protected %persistent %read-only uint32 DefaultPollingInterval{
                 on action validate call check_minimum 1;
                 default 5;
             }
@@ -206,7 +206,7 @@
             * read value: 250000 (millidegrees) to 250 (degrees) -> ScalingParameter = 1000
             * @version V1.0
             */
-            %protected %read-only uint32 ScalingParameter{
+            %protected %persistent %read-only uint32 ScalingParameter{
                 on action validate call check_minimum 1;
                 on action validate call check_maximum 2147483647;
                 default 1000;
@@ -216,7 +216,7 @@
             * Alarm enabled parameter. Indicates whether this sensor will be used to detect overheating and emit the relevant signal or not.
             * @version V1.0
             */
-            %protected bool "AlarmEnabled" = false;
+            %protected %persistent bool "AlarmEnabled" = false;
 
             /**
             * Resets the temperature sensor.
@@ -229,7 +229,9 @@
         /**
          * Event to indicate overheating.
          */
-        event "HighTemperatureAlarm!";
+        event "HighTemperatureAlarm!" {
+            bool Status;
+        }
     }
 }
 

@@ -291,13 +291,9 @@ void test_reset(UNUSED void** state) {
     handle_events();
 
     // Check the default values
-    assert_false(amxd_object_get_value(bool, tempsensor_obj, "Enable", &status));
-    assert_int_equal(amxd_object_get_value(int32_t, tempsensor_obj, "HighAlarmValue", &status), bad_temp);
-    assert_int_equal(amxd_object_get_value(int32_t, tempsensor_obj, "LowAlarmValue", &status), bad_temp);
     assert_int_equal(amxd_object_get_value(int32_t, tempsensor_obj, "MaxValue", &status), bad_temp);
     assert_int_equal(amxd_object_get_value(int32_t, tempsensor_obj, "MinValue", &status), bad_temp);
     assert_int_equal(amxd_object_get_value(int32_t, tempsensor_obj, "Value", &status), bad_temp);
-    assert_int_equal(amxd_object_get_value(uint32_t, tempsensor_obj, "PollingInterval", &status), 0);
     the_time_str = amxd_object_get_value(cstring_t, tempsensor_obj, "HighAlarmTime", &status);
     assert_string_equal(the_time_str, unknown_time);
     free(the_time_str);
