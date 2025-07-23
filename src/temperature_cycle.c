@@ -133,7 +133,7 @@ void update_temp_dm_n_struct(amxp_timer_t* timer, void* priv) {
     temp = probe_tempsensor(tempsensor_info);
     if((temp == bad_temp) || !tempsensor_info->enabled || tempsensor_info->err) {
         status = tempsensor_info->enabled ? TEMPSENSOR_ST_ERROR : TEMPSENSOR_ST_DISABLED;
-        SAH_TRACEZ_ERROR(ME, "Temperature sensor state: Temp = %d, Enabled = %d, err = %d", temp, tempsensor_info->enabled, tempsensor_info->err);
+        SAH_TRACEZ_INFO(ME, "Temperature sensor state: Temp = %d, Enabled = %d, err = %d", temp, tempsensor_info->enabled, tempsensor_info->err);
         goto skip_update_struct;
     } else {
         status = TEMPSENSOR_ST_ENABLED;
@@ -175,8 +175,19 @@ skip_update_struct:
 
     // Stop timer depending on the state
     if(strcmp(status, TEMPSENSOR_ST_ENABLED)) {
-        SAH_TRACEZ_ERROR(ME, "Timer stopped, invalid temperature sensor state - %s", status);
-        amxp_timer_stop(timer);
+        int32_t retry_max = get_retry();
+        if((((int32_t) tempsensor_info->polling_retry_count >= retry_max) && (retry_max != -1)) || (!tempsensor_info->enabled)) {
+            SAH_TRACEZ_ERROR(ME, "Timer stopped, invalid temperature sensor state - %s after %d try", status, tempsensor_info->polling_retry_count);
+            amxp_timer_stop(timer);
+            tempsensor_info->polling_retry_count = 0;
+        } else {
+            tempsensor_info->polling_retry_count += 1;
+            if((retry_max != -1) && (tempsensor_info->polling_retry_count % (retry_max / 5) == 0 )) {
+                SAH_TRACEZ_WARNING(ME, "Unable to read temperature sensor on try : %d", tempsensor_info->polling_retry_count);
+            }
+        }
+    } else {
+        tempsensor_info->polling_retry_count = 0;
     }
 
 exit:
